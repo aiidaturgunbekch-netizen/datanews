@@ -132,9 +132,9 @@ describe('страница «Связаться с DataNews»', () => {
     // видимый текст (без атрибутов: подпись для чтения с экрана не считается повтором)
     const visible = h.replace(/<[^>]+>/g, ' ');
     // номера не показываются вовсе — их видно после перехода по ссылке
-    assert.ok(!visible.includes('+996 990 000365') && !h.includes('+996 990 000365'), 'номер WhatsApp не показывается');
-    assert.ok(!visible.includes('+996 700 230 994') && !h.includes('+996 700 230 994'), 'номер Telegram не показывается');
+    assert.ok(!visible.includes('+996 997 000365') && !h.includes('+996 997 000365'), 'номер WhatsApp не показывается');
+    assert.ok(!visible.includes('+996 997 000365') && !h.includes('+996 997 000365'), 'номер Telegram не показывается');
     assert.ok(visible.includes('@data.news.kg'), 'Instagram — как был');
-    for (const href of ['https://wa.me/996990000365', 'https://t.me/+996700230994', 'https://www.instagram.com/data.news.kg/']) assert.ok(h.includes(href), href);
+    for (const href of ['https://wa.me/996997000365', 'https://t.me/+996997000365', 'https://www.instagram.com/data.news.kg/']) assert.ok(h.includes(href), href);
   });
 });

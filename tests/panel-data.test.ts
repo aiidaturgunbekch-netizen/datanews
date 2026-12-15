@@ -165,7 +165,7 @@ describe('модерация и подтверждение достоверно�
       })
     );
     const sub = await asUser('POST', {
-      item: { title: { ru: 'Тестовый концерт пользователя' }, description: { ru: 'тест' }, category: 'concerts', city: 'bishkek', location: { ru: 'тест' }, startDate: '2026-12-10T19:00', eventSourceUrl: 'https://example.org/e', eventDetails: { organizer: 'Тестовая организация' } },
+      item: { title: { ru: 'Тестовый концерт пользователя' }, description: { ru: 'тест' }, category: 'concerts', city: 'bishkek', location: { ru: 'тест' }, startDate: `${new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10)}T19:00`, eventSourceUrl: 'https://example.org/e', eventDetails: { organizer: 'Тестовая организация' } },
     });
     postId = sub.body.item.id;
     assert.equal(sub.body.item.moderationStatus, 'pending');

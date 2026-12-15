@@ -1,7 +1,7 @@
 /**
  * Меню и контакты: «Новости» и «Объявления» не показываются отдельными пунктами меню (материалы и рубрики сохранены);
  * «Источники информации» убраны из публичного интерфейса; «Политика конфиденциальности» есть;
- * WhatsApp редакции — +996 990 000365, Telegram и Instagram — прежние; номера не повторяются в подвале.
+ * WhatsApp и Telegram редакции — один номер +996 997 000365, Instagram — прежний; номера не повторяются в подвале.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,15 +59,15 @@ describe('«Источники информации» убраны; «Полит
 
 describe('контакты', () => {
   it('WhatsApp редакции — новый номер; Telegram и Instagram — прежние ссылки', () => {
-    assert.equal(CONTACTS.whatsappUrl, 'https://wa.me/996990000365');
-    assert.equal(CONTACTS.whatsappPhone, '+996 990 000365');
-    assert.equal(telegramUrl(), 'https://t.me/+996700230994');
+    assert.equal(CONTACTS.whatsappUrl, 'https://wa.me/996997000365');
+    assert.equal(CONTACTS.whatsappPhone, '+996 997 000365');
+    assert.equal(telegramUrl(), 'https://t.me/+996997000365');
     assert.equal(CONTACTS.instagramUrl, 'https://www.instagram.com/data.news.kg/');
   });
 
   it('в подвале — только значки со ссылками, без номеров телефонов', () => {
     const h = render(React.createElement(SocialLinks, { lang: 'ru' }));
-    for (const href of ['https://wa.me/996990000365', 'https://t.me/+996700230994', 'https://www.instagram.com/data.news.kg/']) assert.ok(h.includes(`href="${href}"`), href);
+    for (const href of ['https://wa.me/996997000365', 'https://t.me/+996997000365', 'https://www.instagram.com/data.news.kg/']) assert.ok(h.includes(`href="${href}"`), href);
     assert.ok(!/\+?996[\s\d]{6,}/.test(h.replace(/href="[^"]+"/g, '')), 'номер не выводится текстом');
     assert.ok(!/bg-gradient|#c13584|#0f8072/.test(h), 'без ярких разноцветных фонов');
   });
@@ -76,7 +76,7 @@ describe('контакты', () => {
 describe('кнопка «Обсудить размещение рекламы»', () => {
   it('текст сохранён, значок WhatsApp внутри, ведёт в чат редакции с готовым сообщением, без пояснения рядом', () => {
     const h = render(React.createElement(AdvertisingPage, { lang: 'ru', onOpenContacts: noop }));
-    const m = h.match(/<a href="(https:\/\/wa\.me\/996990000365\?text=[^"]+)"[^>]*>(.*?)<\/a>/);
+    const m = h.match(/<a href="(https:\/\/wa\.me\/996997000365\?text=[^"]+)"[^>]*>(.*?)<\/a>/);
     assert.ok(m, 'кнопка-ссылка на WhatsApp');
     assert.ok(decodeURIComponent(m![1].split('?text=')[1].replace(/&amp;/g, '&')).includes('размещение рекламы'));
     assert.ok(m![2].includes('<svg') && m![2].includes('Обсудить размещение рекламы'), 'значок и текст в одной кнопке');

@@ -14,7 +14,7 @@ describe('переходы в соцсети', () => {
   it('сеть определяется по адресу ссылки', () => {
     assert.equal(outboundNetwork('https://www.instagram.com/data.news.kg/'), 'instagram');
     assert.equal(outboundNetwork('https://instagram.com/opera.ballet.teatr'), 'instagram');
-    assert.equal(outboundNetwork('https://wa.me/996990000365'), 'whatsapp');
+    assert.equal(outboundNetwork('https://wa.me/996997000365'), 'whatsapp');
     assert.equal(outboundNetwork('https://api.whatsapp.com/send?text=x'), 'whatsapp');
     assert.equal(outboundNetwork('https://t.me/share/url?url=x'), 'telegram');
     assert.equal(outboundNetwork('https://www.meteo.kg/ru/forecast'), null);

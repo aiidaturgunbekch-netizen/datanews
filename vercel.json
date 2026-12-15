@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/admin", "destination": "/#admin", "permanent": false },
+    { "source": "/admin/", "destination": "/#admin", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/n/:id", "destination": "/api/share?id=:id" },
     { "source": "/r/:rubric", "destination": "/api/share?rubric=:rubric" },

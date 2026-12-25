@@ -23,7 +23,7 @@ svg{position:absolute;inset:0}
 const MODE='MODE';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=x=>1-Math.pow(1-clamp(x),3), back=x=>{x=clamp(x);const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const P = [];
-const HIT = MODE=='open' ? 0.2 : 0.1;
+const HIT = MODE=='open' ? 0.2 : 0.40;
 function render(t){
   const g=document.getElementById('dots'); let s='';
   P.forEach(([x,y,at],i)=>{ const k=t-at; if(k<0) return;

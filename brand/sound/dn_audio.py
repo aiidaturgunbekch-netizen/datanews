@@ -48,30 +48,23 @@ def riser(sec):
     return out * (t / sec) ** 2.2
 
 def opener():
+    """v3: clean 'data signal' only — three notes A5 C6 E6, soft Am pad, reverb tail. No riser/boom."""
     b = Buf(3.0)
-    for i, m in enumerate([81, 84, 88]):                 # A5 C6 E6 — the three dots
-        b.add(blip(m), i * 0.25, (-0.45, 0, 0.45)[i], 0.32)
-    b.add(blip(93, 1.2, 0.6, 4.0), 0.75, 0, 0.30)        # A6 high 'signal'
-    b.add(chord([69, 72, 76, 83], 2.2, 3000, 0.6, 0.6), 0.75, 0, 0.22)   # Am(add9) swell
-    b.add(riser(1.4), 1.0, 0, 0.10)
-    b.add(boom(), 2.4, 0, 0.55)                          # impact = logo flash
-    b.add(chord([57, 64, 69, 72, 76], 0.9, 4500, 0.005, 3.0), 2.4, 0, 0.35)
-    b.add(blip(88, 0.6, 0.5, 7), 2.4, -0.3, 0.18); b.add(blip(93, 0.6, 0.5, 7), 2.45, 0.3, 0.16)
-    x = reverb(b.x, 1.6, 0.3); x[-int(0.15 * SR):] *= np.linspace(1, 0.6, int(0.15 * SR))[:, None]
+    for i, m in enumerate([81, 84, 88]):
+        b.add(blip(m, 1.4, 0.5, 3.2), 0.20 + i * 0.25, (-0.35, 0, 0.35)[i], 0.42)
+    b.add(chord([57, 64, 69, 72, 76], 2.4, 2400, 0.25, 1.1), 0.70, 0, 0.20)
+    x = reverb(b.x, 1.8, 0.32); x[-int(0.4 * SR):] *= np.linspace(1, 0, int(0.4 * SR))[:, None]
     return x
 
 def closer():
+    """v3: musical ending — descending E6 C6 A5, then resolved Am chord hit at 0.45 s (logo flash). No ticks/boom."""
     b = Buf(3.0)
-    for i, m in enumerate([88, 84, 81]):                 # E6 C6 A5 descending
-        b.add(blip(m, 0.5), i * 0.16, (0.4, 0, -0.4)[i], 0.26)
-    for i in range(3):                                   # three 'dots' ticks
-        b.add(blip(100, 0.12, 0.2, 40), 0.6 + i * 0.16, (-0.3, 0, 0.3)[i], 0.22)
-    b.add(boom(1.5), 1.2, 0, 0.5)                        # final hit = logo flash
-    b.add(chord([45, 57, 64, 69, 72, 76], 1.8, 4000, 0.005, 1.6), 1.2, 0, 0.38)
-    b.add(blip(93, 1.6, 0.6, 2.5), 1.2, 0, 0.2)
-    sh = hp(rng.standard_normal(int(1.6 * SR)), 6000) * np.exp(-T(1.6) * 2.5) * 0.05
-    b.add(sh, 1.2, 0.2)
-    x = reverb(b.x, 2.0, 0.35); x[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]
+    for i, m in enumerate([88, 84, 81]):
+        b.add(blip(m, 1.0, 0.5, 4.0), i * 0.14, (0.35, 0, -0.35)[i], 0.36)
+    b.add(chord([45, 57, 64, 69, 72, 76], 2.5, 3200, 0.006, 1.2), 0.45, 0, 0.42)
+    t = T(2.2); b.add(np.sin(2 * np.pi * hz(33) * t) * np.exp(-t * 2.0) * np.minimum(1, t / 0.01), 0.45, 0, 0.35)
+    b.add(blip(93, 2.0, 0.5, 2.2), 0.45, 0, 0.22)
+    x = reverb(b.x, 2.0, 0.33); x[-int(0.7 * SR):] *= np.linspace(1, 0, int(0.7 * SR))[:, None]
     return x
 
 def bed(sec):
@@ -100,8 +93,6 @@ def bed(sec):
         for kk in (1, 3):
             r = lp(hp(rng.standard_normal(int(0.12 * SR)), 1500), 6000) * np.exp(-T(0.12) * 35)
             b.add(r * 0.055, t0 + kk * BEAT, -0.1)
-        if k % 4 == 0:                                   # brand motif echo every 4 bars, very soft
-            for i, m in enumerate([81, 84, 88]): b.add(blip(m, 0.5) * 0.05, t0 + i * BEAT / 2, (-0.4, 0, 0.4)[i])
     x = reverb(b.x, 1.4, 0.18)
     x = np.tanh(x * 1.3) / 1.3
     f = int(1.0 * SR); x[:int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR))[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]

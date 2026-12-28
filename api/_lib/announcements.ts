@@ -255,17 +255,49 @@ export const withHistory = (a: Announcement, by: HistoryEntry['by'], action: His
 });
 
 const norm = (t: string) => t.toLowerCase().replace(/[«»"'.,:;!?()—–-]/g, ' ').replace(/\s+/g, ' ').trim();
-/** Дубль: совпадает ссылка на первоисточник, либо совпадает дата и заголовки почти одинаковые (≥ 80% общих слов) */
+/** Последние части адресов-разделов: по такой ссылке в разные дни лежат разные новости */
+const FEED_SEGMENTS = new Set(['news', 'novosti', 'post', 'posts', 'alarms', 'forecast', 'press', 'events', 'afisha', 'announcements', 'all', 'main', 'index.php', 'index.html', 'ru', 'kg', 'ky', 'en']);
+const parseSource = (raw?: string) => {
+  try {
+    const u = new URL(raw || '');
+    const host = u.hostname.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+    let parts = u.pathname.split('/').filter(Boolean);
+    if (host === 't.me' && parts[0] === 's') parts = parts.slice(1);
+    const last = (parts[parts.length - 1] || '').toLowerCase();
+    // канал Telegram или профиль Instagram целиком — лента, отдельный пост — конкретная новость
+    const profile = (host === 't.me' || host === 'instagram.com') && parts.length < 2;
+    const feed = profile || (!u.search && (!last || FEED_SEGMENTS.has(last)));
+    return { key: `${host}/${parts.join('/')}${u.search}`, feed };
+  } catch {
+    return null;
+  }
+};
+const titleWords = (a: Announcement) => new Set(norm(a.title.ru).split(' ').filter((w) => w.length > 2));
+const titleSimilarity = (a: Announcement, b: Announcement) => {
+  const x = titleWords(a);
+  const y = titleWords(b);
+  if (!x.size || !y.size) return 0;
+  return [...y].filter((w) => x.has(w)).length / Math.max(x.size, y.size);
+};
+/** Разные конкретные территории — разные новости («Вся республика» сочетается с любой) */
+const samePlace = (a: Announcement, b: Announcement) => !a.city || !b.city || a.city === b.city || a.city === 'all' || b.city === 'all';
+
+/**
+ * Дубль — та же территория и одно из:
+ *  - та же ссылка на конкретную новость;
+ *  - та же дата и почти одинаковый заголовок (≥ 80% общих слов);
+ *  - та же лента (канал, раздел, главная страница), та же дата и похожий заголовок (≥ 50%).
+ * Одна только общая лента дублем не считается: в ней каждый день разные новости.
+ */
 export const findDuplicate = (a: Announcement, pool: Announcement[]) => {
-  const words = new Set(norm(a.title.ru).split(' ').filter((w) => w.length > 2));
+  const src = parseSource(a.eventSourceUrl);
   return pool.find((b) => {
-    if (b.id === a.id) return false;
-    if (a.eventSourceUrl && b.eventSourceUrl && a.eventSourceUrl === b.eventSourceUrl) return true;
+    if (b.id === a.id || !samePlace(a, b)) return false;
+    const other = parseSource(b.eventSourceUrl);
+    const sameUrl = Boolean(src && other && src.key === other.key);
+    if (sameUrl && !src!.feed) return true;
     if (a.startDate.slice(0, 10) !== b.startDate.slice(0, 10)) return false;
-    const bw = norm(b.title.ru).split(' ').filter((w) => w.length > 2);
-    if (!bw.length || !words.size) return false;
-    const common = bw.filter((w) => words.has(w)).length;
-    return common / Math.max(bw.length, words.size) >= 0.8;
+    return titleSimilarity(a, b) >= (sameUrl ? 0.5 : 0.8);
   });
 };
 

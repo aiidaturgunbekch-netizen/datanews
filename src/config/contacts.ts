@@ -13,6 +13,8 @@ export const CONTACTS = {
   telegramPhoneUrl: 'https://t.me/+996997000365',
   instagramHandle: '@data.news.kg',
   instagramUrl: 'https://www.instagram.com/data.news.kg/',
+  youtubeHandle: '@datanewskg',
+  youtubeUrl: 'https://www.youtube.com/@datanewskg',
 };
 
 export const telegramUrl = () => (CONTACTS.telegramUsername ? `https://t.me/${CONTACTS.telegramUsername}` : CONTACTS.telegramPhoneUrl);

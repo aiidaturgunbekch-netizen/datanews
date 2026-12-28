@@ -271,6 +271,7 @@ export const answer = (input: BotInput, source: Announcement[], official: Offici
         links: [
           { label: 'WhatsApp', href: CONTACTS.whatsappUrl },
           { label: 'Instagram', href: CONTACTS.instagramUrl },
+          { label: 'YouTube', href: CONTACTS.youtubeUrl },
         ],
         actions: [{ label: INTENT_LABEL.contact[lang], nav: { view: 'contacts' } }, ...follow(lang, 'howto', 'tariffs')],
       });

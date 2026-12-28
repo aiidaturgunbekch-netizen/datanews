@@ -63,11 +63,12 @@ describe('контакты', () => {
     assert.equal(CONTACTS.whatsappPhone, '+996 997 000365');
     assert.equal(telegramUrl(), 'https://t.me/+996997000365');
     assert.equal(CONTACTS.instagramUrl, 'https://www.instagram.com/data.news.kg/');
+    assert.equal(CONTACTS.youtubeUrl, 'https://www.youtube.com/@datanewskg');
   });
 
   it('в подвале — только значки со ссылками, без номеров телефонов', () => {
     const h = render(React.createElement(SocialLinks, { lang: 'ru' }));
-    for (const href of ['https://wa.me/996997000365', 'https://t.me/+996997000365', 'https://www.instagram.com/data.news.kg/']) assert.ok(h.includes(`href="${href}"`), href);
+    for (const href of ['https://wa.me/996997000365', 'https://t.me/+996997000365', 'https://www.instagram.com/data.news.kg/', 'https://www.youtube.com/@datanewskg']) assert.ok(h.includes(`href="${href}"`), href);
     assert.ok(!/\+?996[\s\d]{6,}/.test(h.replace(/href="[^"]+"/g, '')), 'номер не выводится текстом');
     assert.ok(!/bg-gradient|#c13584|#0f8072/.test(h), 'без ярких разноцветных фонов');
   });
